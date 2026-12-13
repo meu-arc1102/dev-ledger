@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Ledger — AI &amp; Human Build Journal</title>
+<meta name="description" content="Record why you built what you built: human intent, AI proposals, decisions with reasons, and the evidence behind them.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark">DL</span>
+      <span class="brand-text">
+        <span class="brand-name">Dev Ledger</span>
+        <span class="brand-sub">AI &amp; Human Build Journal</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#/" data-nav="timeline">Timeline</a>
+      <a href="#/record" data-nav="record">Record</a>
+      <a href="#/story" data-nav="story">Story</a>
+    </nav>
+  </div>
+  <div class="project-bar">
+    <div class="project-meta">
+      <strong id="project-name">…</strong>
+      <span id="project-purpose" class="muted"></span>
+      <span id="sample-badge" class="badge badge-sample" hidden>Sample data</span>
+    </div>
+    <div class="project-actions">
+      <button id="btn-load-sample" type="button" class="btn btn-ghost">Load sample</button>
+      <button id="btn-reset-sample" type="button" class="btn btn-ghost">Reset sample</button>
+      <button id="btn-export" type="button" class="btn btn-primary">Export JSON</button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="container" tabindex="-1"></main>
+
+<footer class="site-footer">
+  <p>Local-first: your entries never leave this browser unless you export them.
+  AI doesn't rewrite your history — it structures the reasoning you actually recorded.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
