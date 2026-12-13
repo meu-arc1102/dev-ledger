@@ -4,7 +4,7 @@
 
 **Who it is for:** Small teams and solo builders who work with AI assistants and need to answer, weeks later, "why did we build it this way — and who proposed what?"
 
-**Live URL:** (added after deployment)
+**Live URL:** https://main.d26jjhxxfsig0b.amplifyapp.com
 **Demo video:** (added after recording)
 
 ## What you can do
