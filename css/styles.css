@@ -17,6 +17,12 @@
 
 * { box-sizing: border-box; }
 
+/* The hidden attribute must always win over component display rules:
+   .badge sets display:inline-block, which as an author rule overrides
+   the UA stylesheet's [hidden] { display: none } and made the
+   "Sample data" badge visible even in the empty state. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN",
