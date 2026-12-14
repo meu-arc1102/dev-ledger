@@ -205,3 +205,42 @@ export function buildExport() {
 export function exportJSONText() {
   return JSON.stringify(buildExport(), null, 2);
 }
+
+/* ---------------- import ---------------- */
+
+// Parses the text of a Dev Ledger export file. Returns { project, entries }
+// on success; throws an Error with a human-readable message otherwise.
+// Every entry must pass the same validation as a hand-recorded one —
+// including the reason rule — so imported data cannot smuggle in a
+// decision the UI itself would refuse to save.
+export function parseImport(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("That is not valid JSON.");
+  }
+  if (!data || typeof data !== "object") {
+    throw new Error("That file does not look like a Dev Ledger export.");
+  }
+  if (data.app !== "dev-ledger") {
+    throw new Error("That file does not look like a Dev Ledger export (missing app marker).");
+  }
+  if (data.schemaVersion !== SCHEMA_VERSION) {
+    throw new Error(`Unsupported schema version: ${data.schemaVersion} (this app uses ${SCHEMA_VERSION}).`);
+  }
+  if (!Array.isArray(data.entries)) {
+    throw new Error("The export has no entries list.");
+  }
+  const problems = [];
+  data.entries.forEach((entry, i) => {
+    for (const p of validateEntry(entry)) problems.push(`Entry ${i + 1}: ${p}`);
+  });
+  if (problems.length) {
+    throw new Error("Some entries are not valid — nothing was imported. " + problems.slice(0, 5).join(" "));
+  }
+  const project = data.project && typeof data.project === "object"
+    ? { ...DEFAULT_PROJECT, ...data.project }
+    : { ...DEFAULT_PROJECT };
+  return { project, entries: data.entries };
+}

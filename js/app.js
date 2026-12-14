@@ -5,7 +5,7 @@
 import {
   TYPES, PHASES, OUTCOMES, EVIDENCE_KINDS,
   loadEntries, addEntry, replaceAllEntries, clearEntries,
-  loadMeta, saveMeta, validateEntry, exportJSONText,
+  loadMeta, saveMeta, validateEntry, exportJSONText, parseImport,
   newId, nowISO, toISOWithOffset, storageIsPersistent,
 } from "./store.js";
 import { SAMPLE_ENTRIES, SAMPLE_PROJECT } from "./sample-data.js";
@@ -442,12 +442,79 @@ function exportJSON() {
   toast("Exported dev-ledger-export.json");
 }
 
+/* ---------------- import view ---------------- */
+
+function renderImport() {
+  setActiveNav("");
+  appEl.innerHTML = `
+  <h1 class="page-title">Import JSON</h1>
+  <p class="lede">Bring back a ledger you exported — or one an AI agent handed you in the same format.
+  Importing replaces the entries currently in this browser, and every imported entry must pass the
+  same checks as a hand-recorded one, including the reason rule.</p>
+  <div class="card">
+    <div class="error" id="import-error"></div>
+    <div class="field">
+      <label for="import-file">Export file (.json)</label>
+      <input type="file" id="import-file" accept="application/json,.json">
+    </div>
+    <div class="field">
+      <label for="import-text">…or paste the export JSON</label>
+      <textarea id="import-text" spellcheck="false" placeholder='{"schemaVersion": 1, "app": "dev-ledger", …}'></textarea>
+    </div>
+    <button class="btn btn-primary" id="btn-do-import" type="button">Import</button>
+    <p class="hint">Nothing is imported until every entry validates. Your current entries are replaced only after a successful import.</p>
+  </div>`;
+
+  const errorEl = document.getElementById("import-error");
+  const fileEl = document.getElementById("import-file");
+  const textEl = document.getElementById("import-text");
+
+  fileEl.addEventListener("change", async () => {
+    const file = fileEl.files && fileEl.files[0];
+    if (!file) return;
+    try {
+      textEl.value = await file.text();
+      errorEl.classList.remove("show");
+    } catch {
+      errorEl.textContent = "That file could not be read.";
+      errorEl.classList.add("show");
+    }
+  });
+
+  document.getElementById("btn-do-import").addEventListener("click", () => {
+    const text = textEl.value.trim();
+    if (!text) {
+      errorEl.textContent = "Choose an export file or paste its JSON first.";
+      errorEl.classList.add("show");
+      return;
+    }
+    let parsed;
+    try {
+      parsed = parseImport(text);
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.classList.add("show");
+      return;
+    }
+    const existing = loadEntries();
+    if (existing.length) {
+      if (!window.confirm(`Importing will replace your current ${existing.length} entries. Export JSON first if you need them. Continue?`)) return;
+    }
+    replaceAllEntries(parsed.entries);
+    saveMeta({ project: parsed.project, sampleLoaded: false });
+    renderHeader();
+    toast(`Imported ${parsed.entries.length} entries.`);
+    window.location.hash = "#/";
+  });
+}
+
 /* ---------------- router ---------------- */
 
 function render() {
   const hash = window.location.hash || "#/";
   if (hash.startsWith("#/record")) renderRecord();
   else if (hash.startsWith("#/story")) renderStory();
+  else if (hash.startsWith("#/import")) renderImport();
   else renderTimeline();
   appEl.focus({ preventScroll: true });
 }
@@ -455,6 +522,7 @@ function render() {
 document.getElementById("btn-load-sample").addEventListener("click", loadSample);
 document.getElementById("btn-reset-sample").addEventListener("click", resetSample);
 document.getElementById("btn-export").addEventListener("click", exportJSON);
+document.getElementById("btn-import").addEventListener("click", () => { window.location.hash = "#/import"; });
 window.addEventListener("hashchange", render);
 
 renderHeader();
