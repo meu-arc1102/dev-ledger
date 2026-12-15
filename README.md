@@ -3,9 +3,9 @@
 **Dev Ledger is a build journal that requires decisions to include reasons, making human–AI collaboration auditable.**
 
 **Live app:** https://main.d26jjhxxfsig0b.amplifyapp.com
-**Demo video (2:10):** https://www.youtube.com/watch?v=LTvntaL0ZCw
+**Demo video (2:16):** https://www.youtube.com/watch?v=070qU21ATjE
 
-[![Watch the demo video](https://img.youtube.com/vi/LTvntaL0ZCw/hqdefault.jpg)](https://www.youtube.com/watch?v=LTvntaL0ZCw)
+[![Watch the demo video](https://img.youtube.com/vi/070qU21ATjE/hqdefault.jpg)](https://www.youtube.com/watch?v=070qU21ATjE)
 
 **Try it in 30 seconds:** open the live app → press **Load sample** → open the **Story** tab. The sample is a real log: this hackathon project itself, recorded with the tool it describes.
 
